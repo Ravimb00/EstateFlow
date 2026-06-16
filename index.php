@@ -18,21 +18,15 @@ rel="stylesheet">
  
 <style>
  
-/* ═══════════════════════════════════════════
-   PHOTO SLIDESHOW BACKGROUND
-   — replaces the old <video> tag
-   — everything else in style.css untouched
-═══════════════════════════════════════════ */
+
  
-/* Full-screen slide container — sits behind everything */
 .photo-bg {
     position: fixed;
     inset: 0;
     z-index: -2;
     overflow: hidden;
 }
- 
-/* Individual slides */
+
 .photo-slide {
     position: absolute;
     inset: 0;
@@ -47,7 +41,6 @@ rel="stylesheet">
     opacity: 1;
 }
  
-/* Ken Burns — slow cinematic zoom/pan, different per slide */
 .photo-slide:nth-child(1) { animation: kb1 14s ease-in-out infinite alternate; }
 .photo-slide:nth-child(2) { animation: kb2 14s ease-in-out infinite alternate; }
 .photo-slide:nth-child(3) { animation: kb3 14s ease-in-out infinite alternate; }
@@ -60,13 +53,12 @@ rel="stylesheet">
 @keyframes kb4 { 0%{transform:scale(1.06) translate(5px,-7px)}  100%{transform:scale(1.00) translate(-9px,5px)} }
 @keyframes kb5 { 0%{transform:scale(1.00) translate(0,7px)}     100%{transform:scale(1.06) translate(-7px,-5px)} }
  
-/* ── Overlay — LIGHT so photos are BRIGHT & visible ──
-   Just a gentle dark tint, not heavy black          */
+
 .photo-overlay {
     position: fixed;
     inset: 0;
     z-index: -1;
-    /* Very light overlay — photos pop through clearly */
+
     background: linear-gradient(
         135deg,
         rgba(2, 6, 23, 0.38) 0%,
@@ -75,7 +67,7 @@ rel="stylesheet">
     );
 }
  
-/* Hide the old hero <video> — we use photo bg now */
+
 .hero video {
     display: none !important;
 }
@@ -85,13 +77,7 @@ rel="stylesheet">
 </head>
  
 <body>
- 
-<!-- ═══════════════════════════════════════════
-     PHOTO SLIDESHOW BACKGROUND
-     5 premium real estate photos, crossfade loop
-     Ken Burns cinematic zoom on each photo
-═══════════════════════════════════════════ -->
- 
+
 <div class="photo-bg" id="photoBg">
     <div class="photo-slide active"></div>
     <div class="photo-slide"></div>
@@ -120,8 +106,7 @@ rel="stylesheet">
     </button>
  
 </div>
- 
-<!-- HERO SECTION — untouched -->
+
 <section class="hero">
  
     <!-- old video hidden via CSS above, photo bg shows instead -->
@@ -216,8 +201,7 @@ rel="stylesheet">
     </div>
  
 </div>
- 
-<!-- COOKIES — untouched -->
+
 <div class="cookie-box" id="cookieBox">
  
     <div>
@@ -233,17 +217,10 @@ rel="stylesheet">
  
 <script>
  
-/* ═══════════════════════════════════════════
-   PHOTO SLIDESHOW ENGINE
-   — 5 premium real estate photos from Unsplash
-   — Crossfade every 6 seconds
-   — Ken Burns zoom handled by CSS animation
-═══════════════════════════════════════════ */
+
  
 (function(){
- 
-    /* Premium real estate photos — high brightness, high quality */
-    var photos = [
+     var photos = [
         'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1920&q=95',  /* City skyline night */
         'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1920&q=95',  /* Luxury apartments aerial */
         'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1920&q=95',  /* Premium real estate */
@@ -253,13 +230,11 @@ rel="stylesheet">
  
     var slides  = document.querySelectorAll('.photo-slide');
     var current = 0;
- 
-    /* Set background images */
+
     slides.forEach(function(slide, i){
         slide.style.backgroundImage = "url('" + photos[i] + "')";
     });
- 
-    /* Crossfade to next slide every 6 seconds */
+
     setInterval(function(){
         slides[current].classList.remove('active');
         current = (current + 1) % photos.length;

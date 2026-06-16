@@ -2,7 +2,7 @@
 session_start();
 
 include 'config/db.php';
-include 'send_mail.php';
+include 'mail_config.php';
 
 /* LOGIN CHECK */
 
@@ -11,7 +11,18 @@ if(!isset($_SESSION['user_email'])){
     exit();
 }
 
-/* SUCCESS MESSAGE */
+/* GET USER ID */
+$user_email = $_SESSION['user_email'];
+if(isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])){
+    $user_id = $_SESSION['user_id'];
+} else {
+    $getUser = mysqli_fetch_assoc(mysqli_query($conn, "SELECT id FROM users WHERE email='".mysqli_real_escape_string($conn,$user_email)."' LIMIT 1"));
+   $user_id = $getUser['id'] ?? 0;
+$_SESSION['user_id'] = $user_id;
+
+// TEMP DEBUG - remove after fix
+die(json_encode(['user_id'=>$user_id, 'email'=>$user_email]));
+}
 
 $success = "";
 $error   = "";
@@ -51,25 +62,8 @@ if(isset($_POST['add_outrate'])){
 
     $insert = mysqli_query($conn,
 
-    "INSERT INTO outrate_lands
-    (
-        land_name,
-        location,
-        owner_name,
-        acres,
-        expected_price,
-        status
-    )
-
-    VALUES
-    (
-        '$land_name',
-        '$location',
-        '$owner_name',
-        '$acres',
-        '$expected_price',
-        '$status'
-    )"
+    "INSERT INTO outrate_lands (land_name, location, owner_name, acres, expected_price, status, submitted_by, user_id)
+    VALUES ('$land_name','$location','$owner_name','$acres','$expected_price','$status','$user_id','$user_id')"
 
     );
 
@@ -84,23 +78,15 @@ if(isset($_POST['add_outrate'])){
         $subject = "New Outrate Deal Added - EstateFlow";
 
         $body = "
-
-New Outrate Deal Added
-
-Land Name      : $land_name
-Location       : $location
-Owner Name     : $owner_name
-Acres          : $acres
-Expected Price : $expected_price
-
-Added By User:
-".$_SESSION['user_email']."
-
-EstateFlow Notification System
-
-";
-
-        sendCustomMail($to,$subject,$body);
+        <p><b>New Outrate Deal Added</b></p>
+        <p><b>Land Name:</b> $land_name<br>
+        <b>Location:</b> $location<br>
+        <b>Owner:</b> $owner_name<br>
+        <b>Acres:</b> $acres<br>
+        <b>Expected Price:</b> $expected_price<br>
+        <b>Added By:</b> {$_SESSION['user_email']}</p>
+        ";
+        sendMail($to, $subject, $body);
 
     }else{
 
@@ -411,7 +397,7 @@ class="back-btn">
 ← Dashboard
 </a>
 
-<a href="logout.php"
+<a href="user_logout.php"
 class="logout">
 Logout
 </a>

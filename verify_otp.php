@@ -38,30 +38,26 @@ $password = $_SESSION['signup_password'];
 
 /* INSERT USER */
 
+$name = $first_name . ' ' . $last_name;
+
 $insert = mysqli_query(
-
 $conn,
-
-"INSERT INTO users
-SET
-
+"INSERT INTO users SET
 first_name='$first_name',
 last_name='$last_name',
+name='$name',
 email='$email',
 password='$password',
 role='user',
-is_verified='1'
-"
-
+is_verified='1'"
 );
 
-/* IF SQL ERROR */
-
+// DEBUG
 if(!$insert){
-
-die(mysqli_error($conn));
-
+    die("DB Error: " . mysqli_error($conn));
 }
+
+
 
 /* CLEAR SESSION */
 

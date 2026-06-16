@@ -28,13 +28,6 @@ if($action === 'get_register_options'){
     /* Store challenge temporarily in admin table */
     mysqli_query($conn,"UPDATE admin SET webauthn_challenge='".mysqli_real_escape_string($conn,$challenge)."' WHERE id='$adminId'");
 
-    /* Exclude already registered credential IDs (so same finger not registered twice) */
-    $excludeList = [];
-    $existing = mysqli_query($conn,"SELECT credential_id FROM admin_credentials WHERE admin_id='$adminId'");
-    while($ec = mysqli_fetch_assoc($existing)){
-        $excludeList[] = ['type'=>'public-key','id'=>$ec['credential_id']];
-    }
-
     echo json_encode([
         'ok' => true,
         'options' => [
@@ -43,7 +36,6 @@ if($action === 'get_register_options'){
             'user'                  => ['id'=>b64url_encode((string)$adminId),'name'=>$row['email'],'displayName'=>$row['name']],
             'pubKeyCredParams'      => [['type'=>'public-key','alg'=>-7],['type'=>'public-key','alg'=>-257]],
             'authenticatorSelection'=> ['authenticatorAttachment'=>'platform','userVerification'=>'required'],
-            'excludeCredentials'    => $excludeList,
             'timeout'               => 60000,
             'attestation'           => 'none'
         ]
@@ -132,7 +124,7 @@ if($action === 'verify_auth'){
         "SELECT * FROM admin_credentials WHERE admin_id='$adminId' AND credential_id='".mysqli_real_escape_string($conn,$credId)."' LIMIT 1"));
 
     if(!$credRow){
-        echo json_encode(['ok'=>false,'msg'=>'Biometric verification failed']);
+        echo json_encode(['ok'=>false,'msg'=>'❌ Fingerprint not recognized. Please use a registered finger or use password login.']);
         exit;
     }
 

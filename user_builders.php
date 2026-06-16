@@ -1,89 +1,185 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
 session_start();
 
 include 'config/db.php';
+include 'send_mail.php';
 
 if(!isset($_SESSION['user_email'])){
-header("Location:user_login.php");
-exit();
+    header("Location:user_login.php");
+    exit();
 }
 
 $msg = "";
 
 if(isset($_POST['add_builder'])){
 
-$user_id = $_SESSION['user_id'];
+    if(isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])){
+        $user_id = $_SESSION['user_id'];
+    } else {
 
-$builder_name = mysqli_real_escape_string(
-$conn,
-$_POST['builder_name']
-);
+        $getUserId = mysqli_fetch_assoc(
+            mysqli_query(
+                $conn,
+                "SELECT id FROM users 
+                WHERE email='".$_SESSION['user_email']."'"
+            )
+        );
 
-$location = mysqli_real_escape_string(
-$conn,
-$_POST['location']
-);
+        $user_id = $getUserId['id'];
 
-$contact = mysqli_real_escape_string(
-$conn,
-$_POST['contact']
-);
+        $_SESSION['user_id'] = $user_id;
+    }
 
-$email = mysqli_real_escape_string(
-$conn,
-$_POST['email']
-);
+    $builder_name = mysqli_real_escape_string(
+        $conn,
+        $_POST['builder_name']
+    );
 
-$deal_type = mysqli_real_escape_string(
-$conn,
-$_POST['deal_type']
-);
+    $location = mysqli_real_escape_string(
+        $conn,
+        $_POST['location']
+    );
 
-$project_type = mysqli_real_escape_string(
-$conn,
-$_POST['project_type']
-);
+    $contact_number = mysqli_real_escape_string(
+        $conn,
+        $_POST['contact']
+    );
 
-$insert = mysqli_query(
+    $email = mysqli_real_escape_string(
+        $conn,
+        $_POST['email']
+    );
 
-$conn,
+    $deal_type = mysqli_real_escape_string(
+        $conn,
+        $_POST['deal_type']
+    );
 
-"INSERT INTO builders(
-user_id,
-builder_name,
-location,
-contact,
-email,
-deal_type,
-project_type,
-status
-)
+    $project_type = mysqli_real_escape_string(
+        $conn,
+        $_POST['project_type'] ?? ''
+    );
 
-VALUES(
+    $jv_type = mysqli_real_escape_string(
+        $conn,
+        $_POST['project_type'] ?? ''
+    );
 
-'$user_id',
-'$builder_name',
-'$location',
-'$contact',
-'$email',
-'$deal_type',
-'$project_type',
-'pending'
+    $purpose_type = $deal_type;
 
-)"
+    $insert = mysqli_query(
 
-);
+        $conn,
 
-if($insert){
+        "INSERT INTO builders(
 
-$msg = "Builder Added Successfully";
+            user_id,
+            builder_name,
+            location,
+            contact_number,
+            email,
+            purpose_type,
+            jv_type,
+            status
 
-}else{
+        )
 
-$msg = "Failed To Add Builder";
+        VALUES(
 
-}
+            '$user_id',
+            '$builder_name',
+            '$location',
+            '$contact_number',
+            '$email',
+            '$purpose_type',
+            '$jv_type',
+            'pending'
+
+        )"
+
+    );
+
+    if($insert){
+
+        $msg = "Builder Added Successfully";
+
+        /* USER MAIL */
+
+        $getUserMail = mysqli_fetch_assoc(
+            mysqli_query(
+                $conn,
+                "SELECT * FROM users WHERE id='$user_id'"
+            )
+        );
+
+        $userEmail = $getUserMail['email'] ?? $email;
+
+        $userName = $getUserMail['name'] ?? "Customer";
+
+        $subject = "EstateFlow - Builder Request Received";
+
+        $body = "
+
+Builder Request Submitted Successfully
+
+Dear $userName,
+
+Your Builder request has been received successfully
+and is currently under review by the EstateFlow Team.
+
+Builder Name : $builder_name
+Location     : $location
+Deal Type    : $deal_type
+JV Type      : $jv_type
+
+Status : Pending
+
+Thank you for choosing EstateFlow.
+
+";
+
+        sendCustomMail(
+            $userEmail,
+            $subject,
+            $body
+        );
+
+        /* ADMIN MAIL */
+
+        $adminSubject = "New Builder Added - EstateFlow";
+
+        $adminBody = "
+
+New Builder Request Added
+
+Builder Name : $builder_name
+Location     : $location
+Contact      : $contact_number
+Email        : $email
+Deal Type    : $deal_type
+JV Type      : $jv_type
+
+Added By :
+".$_SESSION['user_email']."
+
+EstateFlow Notification System
+
+";
+
+        sendCustomMail(
+            "estateflowofficial@gmail.com",
+            $adminSubject,
+            $adminBody
+        );
+
+    } else {
+
+        $msg = "Failed To Add Builder - ".mysqli_error($conn);
+
+    }
 
 }
 
@@ -116,287 +212,184 @@ font-family:'Sora',sans-serif;
 }
 
 body{
-
 background:#020617;
 color:white;
 min-height:100vh;
-
 }
 
-/* NAVBAR */
-
 .navbar{
-
 padding:24px 50px;
-
 background:rgba(2,6,23,.85);
-
 backdrop-filter:blur(18px);
-
 display:flex;
 justify-content:space-between;
 align-items:center;
-
 }
 
 .logo{
-
 font-size:48px;
 font-weight:800;
-
 background:linear-gradient(
 135deg,
 #f8d66d,
 #fb923c
 );
-
 -webkit-background-clip:text;
 -webkit-text-fill-color:transparent;
-
 }
 
-/* HERO */
-
 .hero{
-
 height:240px;
-
 background:
 linear-gradient(
 rgba(2,6,23,.72),
 rgba(2,6,23,.82)
 ),
-
 url('https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=1920&auto=format&fit=crop');
-
 background-size:cover;
 background-position:center;
-
 display:flex;
 flex-direction:column;
 justify-content:center;
 align-items:center;
-
 text-align:center;
-
 }
 
 .hero h1{
-
 font-size:62px;
 font-weight:800;
-
 margin-bottom:10px;
-
 }
 
 .hero p{
-
 font-size:18px;
-
 color:rgba(255,255,255,.72);
-
 }
 
-/* FORM BOX */
-
 .container{
-
 max-width:980px;
-
 margin:50px auto;
-
 padding:0 20px;
-
 }
 
 .form-box{
-
 background:rgba(255,255,255,.05);
-
 border:1px solid rgba(255,255,255,.08);
-
 backdrop-filter:blur(18px);
-
 border-radius:30px;
-
 padding:40px;
-
 }
 
 .form-title{
-
 font-size:48px;
 font-weight:800;
-
 margin-bottom:30px;
-
 }
 
 .msg{
-
 padding:14px;
-
 border-radius:14px;
-
 background:rgba(34,197,94,.18);
-
 margin-bottom:20px;
-
 font-size:14px;
-
 text-align:center;
+}
 
+.msg.error{
+background:rgba(239,68,68,.18);
 }
 
 .form-grid{
-
 display:grid;
-
 grid-template-columns:1fr 1fr;
-
 gap:22px;
-
 }
 
 .input-box{
-
 display:flex;
 flex-direction:column;
-
 }
 
 .input-box label{
-
 margin-bottom:10px;
-
 font-size:15px;
-
 color:#cbd5e1;
-
 }
 
 .input-box input,
 .input-box select{
-
 padding:18px;
-
 border:none;
 outline:none;
-
 border-radius:16px;
-
 background:rgba(255,255,255,.06);
-
 border:1px solid rgba(255,255,255,.08);
-
 color:white;
-
 font-size:15px;
+}
 
+.input-box select option{
+background:#0f172a;
 }
 
 .full{
-
 grid-column:1/3;
-
 }
 
-/* BUTTON */
-
 .submit-btn{
-
 margin-top:28px;
-
 width:100%;
-
 padding:18px;
-
 border:none;
-
 border-radius:18px;
-
 background:linear-gradient(
 135deg,
 #3b82f6,
 #14b8a6
 );
-
 color:white;
-
 font-size:17px;
-
 font-weight:700;
-
 cursor:pointer;
-
 transition:.3s;
-
 }
 
 .submit-btn:hover{
-
 transform:translateY(-2px);
-
 }
 
 .note{
-
 text-align:center;
-
 margin-top:18px;
-
 font-size:13px;
-
 color:#fbbf24;
-
 }
 
-/* SIDE BTNS */
-
 .side-btns{
-
 position:fixed;
-
 right:30px;
 bottom:30px;
-
 display:flex;
 flex-direction:column;
-
 gap:14px;
-
 }
 
 .side-btn{
-
 padding:15px 28px;
-
 border-radius:16px;
-
 text-decoration:none;
-
 font-weight:700;
-
 color:white;
-
 text-align:center;
-
 }
 
 .dashboard{
-
 background:#3b82f6;
-
 }
 
 .logout{
-
 background:#ef4444;
-
 }
-
-/* MOBILE */
 
 @media(max-width:800px){
 
@@ -452,9 +445,9 @@ Submit Builder and Developer details securely
 Add Builder
 </div>
 
-<?php if($msg!=""){ ?>
+<?php if($msg != ""){ ?>
 
-<div class="msg">
+<div class="msg <?php echo strpos($msg,'Failed') !== false ? 'error' : ''; ?>">
 <?php echo $msg; ?>
 </div>
 
@@ -627,13 +620,13 @@ document.getElementById('dealType').value;
 var projectBox =
 document.getElementById('projectTypeBox');
 
-if(dealType=="JV"){
+if(dealType == "JV"){
 
-projectBox.style.display="block";
+projectBox.style.display = "block";
 
 }else{
 
-projectBox.style.display="none";
+projectBox.style.display = "none";
 
 }
 

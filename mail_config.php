@@ -7,19 +7,10 @@ require 'PHPMailer/src/Exception.php';
 require 'PHPMailer/src/PHPMailer.php';
 require 'PHPMailer/src/SMTP.php';
 
-/* MAIL CONFIG */
-
 $mail_username = "estateflowofficial@gmail.com";
+$mail_password = "kawhrurjuezzpsdk";
 
-$mail_password = "tldnxxmklghetmri";
-
-/* SEND FUNCTION */
-
-function sendMail(
-    $to,
-    $subject,
-    $body
-){
+function sendMail($to, $subject, $body){
 
 global $mail_username;
 global $mail_password;
@@ -38,7 +29,7 @@ try{
 
     $mail->Password = $mail_password;
 
-    $mail->SMTPSecure = 'tls';
+    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 
     $mail->Port = 587;
 
@@ -51,35 +42,15 @@ try{
 
     $mail->isHTML(true);
 
-    /* PROFESSIONAL TEMPLATE */
-
     $finalBody = "
 
-    <div style='
-    font-family:Segoe UI,sans-serif;
-    background:#f8fafc;
-    padding:30px;
-    '>
+    <div style='font-family:Segoe UI,sans-serif;background:#f8fafc;padding:30px;'>
 
-        <div style='
-        max-width:650px;
-        margin:auto;
-        background:white;
-        border-radius:18px;
-        overflow:hidden;
-        box-shadow:0 10px 30px rgba(0,0,0,.08);
-        '>
+        <div style='max-width:650px;margin:auto;background:white;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08);'>
 
-            <div style='
-            background:linear-gradient(135deg,#0f172a,#14b8a6);
-            padding:30px;
-            text-align:center;
-            color:white;
-            '>
+            <div style='background:linear-gradient(135deg,#0f172a,#14b8a6);padding:30px;text-align:center;color:white;'>
 
-                <h1 style='margin:0'>
-                EstateFlow
-                </h1>
+                <h1 style='margin:0'>EstateFlow</h1>
 
                 <p style='margin-top:8px'>
                 Smart Real Estate Management
@@ -87,20 +58,15 @@ try{
 
             </div>
 
-            <div style='padding:35px'>
+            <div style='padding:35px;'>
 
                 $body
 
                 <br><br>
 
-                <hr style='border:none;
-                border-top:1px solid #e2e8f0'>
+                <hr style='border:none;border-top:1px solid #e2e8f0'>
 
-                <p style='
-                line-height:1.9;
-                color:#475569;
-                font-size:14px;
-                '>
+                <p style='line-height:1.9;color:#475569;font-size:14px;'>
 
                 For support or assistance,
                 feel free to contact us.
@@ -139,9 +105,12 @@ try{
 
 }catch(Exception $e){
 
+    error_log("MAIL ERROR: " . $mail->ErrorInfo);
+
     return false;
 
 }
 
 }
+
 ?>

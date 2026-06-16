@@ -3,13 +3,15 @@
 session_start();
 
 include 'config/db.php';
+include 'mail_config.php';
+date_default_timezone_set('Asia/Kolkata');
 
 $msg = "";
 $step = 1;
 
 /* SEND OTP */
 
-if(isset($_POST['send_otp'])){
+if(isset($_POST['send_otp']) && !isset($_POST['verify_otp']) && !isset($_POST['reset_password'])){
 
 $email = mysqli_real_escape_string(
 $conn,
@@ -24,28 +26,15 @@ WHERE email='$email'"
 
 if(mysqli_num_rows($check) > 0){
 
-$otp = rand(100000,999999);
+$otp    = rand(100000, 999999);
+$expiry = date("Y-m-d H:i:s", strtotime("+10 minutes"));
 
-$expiry = date(
-"Y-m-d H:i:s",
-strtotime("+10 minutes")
-);
-
-mysqli_query(
-
-$conn,
-
-"UPDATE users
-SET otp_code='$otp',
-otp_expiry='$expiry'
-WHERE email='$email'"
-
-);
-
+mysqli_query($conn, "UPDATE users SET otp_code='$otp', otp_expiry='$expiry' WHERE email='$email'");
 $_SESSION['reset_email'] = $email;
 
-$msg = "OTP Sent Successfully : ".$otp;
-
+$mailBody = "<p>Your EstateFlow Password Reset OTP:</p><h1 style='color:#14b8a6;letter-spacing:8px;font-size:42px;'>$otp</h1><p>Expires in 10 minutes.</p>";
+$mailSent = sendMail($email, "EstateFlow - Password Reset OTP", $mailBody);
+$msg  = $mailSent ? "✅ OTP sent to your email." : "❌ Mail failed.";
 $step = 2;
 
 }else{
@@ -60,35 +49,23 @@ $msg = "Email Not Found";
 
 if(isset($_POST['verify_otp'])){
 
-$email = $_SESSION['reset_email'];
+$email = $_SESSION['reset_email'] ?? mysqli_real_escape_string($conn, trim($_POST['email_hidden'] ?? ''));
 
 $otp = trim($_POST['otp']);
 
-$check = mysqli_query(
+$row = mysqli_fetch_assoc(mysqli_query($conn,
+    "SELECT otp_code, otp_expiry FROM users WHERE email='$email'"
+));
 
-$conn,
+$now = date("Y-m-d H:i:s");
 
-"SELECT * FROM users
-WHERE email='$email'
-AND otp_code='$otp'
-AND otp_expiry >= NOW()"
-
-);
-
-if(mysqli_num_rows($check) > 0){
-
-$_SESSION['otp_verified'] = true;
-
-$msg = "OTP Verified Successfully";
-
-$step = 3;
-
-}else{
-
-$msg = "Invalid or Expired OTP";
-
-$step = 2;
-
+if($row && trim($row['otp_code']) === trim($otp) && $row['otp_expiry'] >= $now){
+    $_SESSION['otp_verified'] = true;
+    $msg  = "✅ OTP Verified!";
+    $step = 3;
+} else {
+    $msg  = "❌ Invalid or Expired OTP.";
+    $step = 2;
 }
 
 }
@@ -97,30 +74,24 @@ $step = 2;
 
 if(isset($_POST['reset_password'])){
 
-$email = $_SESSION['reset_email'];
+$email   = $_SESSION['reset_email'] ?? '';
+$rawPass = trim($_POST['password']);
 
-$newPassword = password_hash(
-$_POST['password'],
-PASSWORD_DEFAULT
-);
-
-mysqli_query(
-
-$conn,
-
-"UPDATE users
-SET password='$newPassword',
-otp_code=NULL,
-otp_expiry=NULL
-WHERE email='$email'"
-
-);
-
-session_destroy();
-
-$msg = "Password Reset Successful";
-
-$step = 1;
+if(strlen($rawPass) < 8){
+    $msg = "❌ Min 8 characters."; $step = 3;
+} elseif(!preg_match('/[A-Z]/', $rawPass)){
+    $msg = "❌ Need one uppercase letter."; $step = 3;
+} elseif(!preg_match('/[0-9]/', $rawPass)){
+    $msg = "❌ Need one number."; $step = 3;
+} elseif(!preg_match('/[^A-Za-z0-9]/', $rawPass)){
+    $msg = "❌ Need one special character."; $step = 3;
+} else {
+    $hash = password_hash($rawPass, PASSWORD_DEFAULT);
+    mysqli_query($conn, "UPDATE users SET password='$hash', otp_code=NULL, otp_expiry=NULL WHERE email='$email'");
+    session_destroy();
+    header("Location:user_login.php");
+    exit();
+}
 
 }
 
@@ -370,6 +341,7 @@ Send OTP
 <?php if($step == 2){ ?>
 
 <form method="POST">
+<input type="hidden" name="email_hidden" value="<?php echo htmlspecialchars($_SESSION['reset_email'] ?? ''); ?>">
 
 <input
 type="text"

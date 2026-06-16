@@ -563,7 +563,7 @@ body.light .logo{ background:linear-gradient(135deg,#c8940a,#b45a1a); -webkit-ba
         <div class="s-card c-blue full" style="border-color:rgba(96,165,250,0.2);">
             <div class="card-icon ic-blue">🫆</div>
             <div class="card-title">Biometric Login</div>
-            <div class="card-desc">Register one or more fingerprints or Face ID for fast, secure login. You can add multiple fingers for convenience.</div>
+            <div class="card-desc">Register one or more fingerprints for fast, secure login. You can add multiple fingers for convenience.</div>
 
             <!-- Count badge -->
             <div class="fp-count-badge">
@@ -596,7 +596,7 @@ body.light .logo{ background:linear-gradient(135deg,#c8940a,#b45a1a); -webkit-ba
                 <input type="text" id="fpLabel" placeholder="e.g. Right Thumb" maxlength="40">
             </div>
             <button class="btn btn-blue" id="bioRegBtn" onclick="registerBiometric()">
-                👆 Add Fingerprint / Face ID
+                👆 Add Fingerprint 
             </button>
 
             <div id="bioMsg" style="margin-top:12px;font-size:13px;"></div>
@@ -686,7 +686,7 @@ async function registerBiometric(){
     try{
         var res  = await fetch('webauthn_ajax.php',{method:'POST',body:new URLSearchParams({action:'get_register_options',admin_id:ADMIN_ID})});
         var data = await res.json();
-        if(!data.ok){ bioMsg('❌ '+(data.msg||'Failed')); btn.disabled=false; btn.textContent='👆 Add Fingerprint / Face ID'; return; }
+        if(!data.ok){ bioMsg('❌ '+(data.msg||'Failed')); btn.disabled=false; btn.textContent='👆 Add Fingerprint'; return; }
 
         var opts = data.options;
         opts.challenge = Uint8Array.from(atob(opts.challenge.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -722,7 +722,7 @@ async function registerBiometric(){
         if(e.name==='NotAllowedError') bioMsg('⚠️ Biometric scan cancelled.');
         else bioMsg('❌ Error: '+e.message);
     }
-    btn.disabled=false; btn.textContent='👆 Add Fingerprint / Face ID';
+    btn.disabled=false; btn.textContent='👆 Add Fingerprint ';
 }
 
 /* Delete a fingerprint */

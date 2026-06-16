@@ -500,13 +500,13 @@ Login
 
 <div class="register">
 
-New User?
+New User? <a href="user_signup.php">Register Now</a>
 
-<a href="user_signup.php">
+</div>
 
-Register Now
+<div class="register" style="margin-top:10px;">
 
-</a>
+<a href="forgot_password.php" style="color:#f8d66d;">Forgot Password?</a>
 
 </div>
 

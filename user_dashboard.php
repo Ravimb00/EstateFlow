@@ -8,7 +8,19 @@ if(!isset($_SESSION['user_email'])){
     exit();
 }
 
-$userName = $_SESSION['user_name'] ?? $_SESSION['user_email'];
+$userEmail = $_SESSION['user_email'];
+
+$getUser = mysqli_query($conn, "
+    SELECT * FROM users
+    WHERE email='$userEmail'
+    LIMIT 1
+");
+
+$user = mysqli_fetch_assoc($getUser);
+
+$userName = !empty($user['name'])
+    ? $user['name']
+    : trim($user['first_name'].' '.$user['last_name']);
 
 ?>
 
@@ -193,6 +205,14 @@ align-items:center;
 justify-content:center;
 font-size:15px;
 font-weight:800;
+}
+
+.avatar-img{
+width:36px;
+height:36px;
+border-radius:50%;
+object-fit:cover;
+border:2px solid rgba(255,255,255,.15);
 }
 
 .uname{
@@ -449,6 +469,15 @@ class="support-btn">
 
 </a>
 
+<a
+href="user_settings.php"
+class="support-btn"
+style="color:#d8b4fe;border-color:rgba(168,85,247,.25);background:rgba(168,85,247,.08);">
+
+⚙️ Settings
+
+</a>
+
 </div>
 
 </div>
@@ -457,10 +486,20 @@ class="support-btn">
 
 <div class="nav-user">
 
+<?php if(!empty($user['photo'])): ?>
+
+<img
+src="<?= htmlspecialchars($user['photo']) ?>"
+class="avatar-img"
+alt="Profile">
+
+<?php else: ?>
+
 <div class="avatar">
 <?= strtoupper(substr($userName,0,1)) ?>
 </div>
 
+<?php endif; ?>
 <div>
 
 <div class="uname">
@@ -586,6 +625,31 @@ Add Builders
 
 <p>
 Register trusted builders and development company information professionally.
+</p>
+
+<div class="card-arrow">
+→
+</div>
+
+</a>
+
+<a href="user_settings.php"
+class="card">
+
+<div class="card-icon">
+⚙️
+</div>
+
+<div class="badge" style="background:rgba(168,85,247,.18);color:#d8b4fe;">
+ACCOUNT SETTINGS
+</div>
+
+<h2>
+Settings
+</h2>
+
+<p>
+Update your profile, change password, email and manage your account preferences.
 </p>
 
 <div class="card-arrow">

@@ -1,4 +1,7 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -23,9 +26,8 @@ $mail->SMTPAuth = true;
 
 $mail->Username = 'estateflowofficial@gmail.com';
 
-/* APP PASSWORD */
-
-$mail->Password = 'tldnxxmklghetmri';
+/* PUT YOUR NEW GMAIL APP PASSWORD */
+$mail->Password = 'kawhrurjuezzpsdk';
 
 $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 
@@ -48,7 +50,11 @@ $mail->Body = "
 
 <p>Your OTP is:</p>
 
-<h1>".$otp."</h1>
+<h1 style='font-size:40px;letter-spacing:8px;color:#2563eb'>
+".$otp."
+</h1>
+
+<p>This OTP is valid for 10 minutes.</p>
 
 ";
 
@@ -58,7 +64,7 @@ return true;
 
 }catch(Exception $e){
 
-echo $mail->ErrorInfo;
+$_SESSION['mail_debug'] = $mail->ErrorInfo;
 
 return false;
 
@@ -82,7 +88,8 @@ $mail->SMTPAuth = true;
 
 $mail->Username = 'estateflowofficial@gmail.com';
 
-$mail->Password = 'ephriqtmeimdgpoj';
+/* PUT YOUR NEW GMAIL APP PASSWORD */
+$mail->Password = 'kawhrurjuezzpsdk';
 
 $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 
@@ -95,7 +102,7 @@ $mail->setFrom(
 
 $mail->addAddress($to);
 
-$mail->isHTML(false);
+$mail->isHTML(true);
 
 $mail->Subject = $subject;
 
@@ -107,7 +114,7 @@ return true;
 
 }catch(Exception $e){
 
-echo $mail->ErrorInfo;
+$_SESSION['mail_debug'] = $mail->ErrorInfo;
 
 return false;
 

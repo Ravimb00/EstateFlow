@@ -6,9 +6,11 @@ ini_set('display_errors',1);
 session_start();
 
 include 'config/db.php';
-include 'send_mail.php';
+include 'mail_config.php';
 
 $message = "";
+
+
 
 if(isset($_POST['signup'])){
 
@@ -40,8 +42,26 @@ trim($_POST['password']),
 PASSWORD_DEFAULT
 );
 
-/* CHECK USER */
+/* EMAIL VALIDATION — no fake domains */
+$emailDomain = strtolower(substr(strrchr($email, "@"), 1));
+$allowedDomains = ['gmail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','rediffmail.com','protonmail.com','ymail.com'];
+if(!filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($emailDomain, $allowedDomains)){
+    $message = "Please enter a valid email (e.g. @gmail.com, @yahoo.com)";
+} else {
 
+/* PASSWORD VALIDATION */
+$rawPassword = trim($_POST['password']);
+if(strlen($rawPassword) < 8){
+    $message = "Password must be at least 8 characters.";
+} elseif(!preg_match('/[A-Z]/', $rawPassword)){
+    $message = "Password must include at least one uppercase letter.";
+} elseif(!preg_match('/[0-9]/', $rawPassword)){
+    $message = "Password must include at least one number.";
+} elseif(!preg_match('/[^A-Za-z0-9]/', $rawPassword)){
+    $message = "Password must include at least one special character (!@#\$%^&*).";
+} else {
+
+/* CHECK USER */
 $check = mysqli_query(
 $conn,
 "SELECT * FROM users
@@ -94,10 +114,8 @@ $_SESSION['signup_otp']
 
 /* SEND OTP */
 
-$mailStatus = sendOTP(
-$email,
-$otp
-);
+$body = "<p>Dear User,</p><p>Your EstateFlow signup OTP is:</p><h1 style='color:#14b8a6;letter-spacing:8px;font-family:Arial;'>$otp</h1><p>Expires in 5 minutes.</p>";
+$mailStatus = sendMail($email, "EstateFlow - Email Verification OTP", $body);
 
 if($mailStatus){
 
@@ -109,11 +127,14 @@ exit();
 
 }else{
 
-$message = "Mail sending failed";
+$message = "Mail sending failed. Please try again.";
 
 }
 
 }
+
+} // password check
+} // email check
 
 }
 
@@ -520,5 +541,35 @@ Login
 
 </div>
 
+
+<script>
+document.querySelector('form').addEventListener('submit', function(e){
+    var email    = document.querySelector('input[name=email]').value.trim();
+    var password = document.querySelector('input[name=password]').value;
+
+    /* Email domain check */
+    var allowed = ['gmail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','rediffmail.com','protonmail.com','ymail.com'];
+    var domain  = email.split('@')[1] ? email.split('@')[1].toLowerCase() : '';
+    if(!allowed.includes(domain)){
+        e.preventDefault();
+        alert('Please use a valid email like @gmail.com, @yahoo.com etc.');
+        return;
+    }
+
+    /* Password check */
+    if(password.length < 8){
+        e.preventDefault(); alert('Password must be at least 8 characters.'); return;
+    }
+    if(!/[A-Z]/.test(password)){
+        e.preventDefault(); alert('Password must include at least one uppercase letter.'); return;
+    }
+    if(!/[0-9]/.test(password)){
+        e.preventDefault(); alert('Password must include at least one number.'); return;
+    }
+    if(!/[^A-Za-z0-9]/.test(password)){
+        e.preventDefault(); alert('Password must include at least one special character (!@#$%^&*).'); return;
+    }
+});
+</script>
 </body>
 </html>

@@ -1,11 +1,14 @@
 <?php
+
 $conn = mysqli_connect(
-    "localhost",
-    "root",
-    "",
-    "estateflow_db"
+    getenv("mysql.railway.internal"),
+    getenv("root"),
+    getenv("WRTmKBmXZvRUvfmRbgIomRiHMHwsKrjl"),
+    getenv("railway"),
+    getenv("3306")
 );
 
-if(!$conn){
+if (!$conn) {
     die("Connection failed: " . mysqli_connect_error());
 }
+?>

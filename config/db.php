@@ -1,12 +1,12 @@
 <?php
 // config/db.php
 
-// 1. Get the PUBLIC connection details from your Railway Dashboard (Variables tab)
-$host     = "YOUR_RAILWAY_MYSQL_PUBLIC_HOST"; // DO NOT use .internal here! Use the public domain provided by Railway.
+// 1. Nimma Railway public dashboard credentials illi strict replace madi:
+$host     = "mysql.railway.internal"; // Railway dynamic public domain URL placeholder copy madi paste madi
 $user     = "root"; 
-$password = "WRtmKBmXZvRUvfmRbgIomRiHMHwsKrjl"; 
-$database = "railway"; // Check your exact MYSQLDATABASE name in Railway
-$port     = "YOUR_RAILWAY_MYSQL_PORT"; // Usually a 5-digit number for public access, e.g., 12345
+$password = "WRTmKBmXZvRUvfmRbgIomRiHMHwsKrjl"; 
+$database = "railway"; // Database name structural exact duplicate correct check madi 
+$port     = 3306;     // IMPORTANT: Quotation symbols tegedu actual 5-digit number variable directly integer type madi! (e.g., 14852)
 
 $conn = mysqli_connect($host, $user, $password, $database, $port);
 
